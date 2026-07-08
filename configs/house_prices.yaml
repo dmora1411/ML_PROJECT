@@ -1,0 +1,42 @@
+# House Prices - регрессия (предсказать цену продажи дома SalePrice). Метрика - RMSE на логарифме цены
+
+task: regression
+metric: rmse    # rmse | mae | r2 | mse
+seed: 42
+
+train_path: data/house-prices/train.csv
+test_path: data/house-prices/test.csv
+target: SalePrice
+id_col: Id
+
+features: house   
+target_transform: log    # none| log
+cv_folds: 5
+
+# препроцессинг
+cat_encoding: target    #onehot | ordinal | target
+drop_constant: true
+corr_threshold: 0.9    # напр. 0.95 - убрать одну из высококоррелированных фичей, null - не убирать
+
+# модель
+model: ridge    # ridge | lasso | elasticnet | knn | rf | lightgbm | xgboost | catboost | mlp
+
+# Параметры на каждую модель. Менять только строку model выше - нужные параметры подтянутся по имени.
+
+model_params:
+  ridge:      { alpha: 10.0 }
+  lasso:      { alpha: 0.001 }
+  elasticnet: { alpha: 0.001, l1_ratio: 0.5 }
+  knn:        { n_neighbors: 10 }
+  rf:         { n_estimators: 300 }
+  lightgbm:   { n_estimators: 500, learning_rate: 0.05 }
+  xgboost:    { n_estimators: 500, learning_rate: 0.05 }
+  catboost:   { iterations: 500, learning_rate: 0.05, verbose: 0 }
+  mlp:        { hidden_dims: [256, 128], dropout: 0.2, n_epochs: 60 }
+# ансамбль
+
+ensemble:
+  enabled: false
+  method: stacking  # average | stacking
+  meta: ridge       # мета-модель для stacking
+  base_models: [lightgbm, catboost, rf]

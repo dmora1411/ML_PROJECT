@@ -1,0 +1,46 @@
+# Titanic - классификация (предсказать выживание пассажира). Метрика : accuracy
+
+task: classification
+metric: accuracy          # accuracy | f1 | roc_auc
+seed: 42
+
+train_path: data/titanic/train.csv
+test_path: data/titanic/test.csv
+target: Survived
+id_col: PassengerId
+
+features: titanic
+cv_folds: 5
+
+# препроцессинг
+
+cat_encoding: onehot     # onehot | ordinal | target
+drop_constant: true       # убирать колонки с одним значением
+corr_threshold: null      # напр. 0.95 - убрать одну из высококоррелированных фичей, null - не убирать
+
+# модель
+
+model: mlp             # logreg | knn | tree | rf | lightgbm | xgboost | catboost | mlp
+
+# Параметры на каждую модель. Менять только строку model выше - нужные параметры подтянутся по имени.
+
+model_params:
+  logreg:   { C: 1.0, class_weight: 'balanced' }
+  knn:      { n_neighbors: 5, weights: 'distance' }
+  tree:     { max_depth: 5 }
+  rf:       { n_estimators: 300 }
+  lightgbm: { n_estimators: 300, learning_rate: 0.05 }
+  xgboost:  { n_estimators: 300, learning_rate: 0.05 }
+  catboost: { iterations: 500, learning_rate: 0.05, verbose: 0, l2_leaf_reg: 2 }
+  mlp:      { hidden_dims: [64, 32], dropout: 0.3, weight_decay: 0.0005, lr: 0.001, optimizer: adamw,  
+              n_epochs: 40, batch_size: 32, scheduler: cosine, activation: gelu }
+
+# ансамбль (если enabled: true, то объединяем base_models методом method)
+
+ensemble:
+  enabled: false
+  method: voting          # average | voting | stacking
+  meta: logreg            # мета-модель для стекинга: logreg | ridge | linreg
+  base_models: [xgboost, catboost, mlp]
+
+   

@@ -1,0 +1,20 @@
+# Ядро
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.4
+pyyaml>=6.0
+
+# Визуализация
+matplotlib>=3.7
+seaborn>=0.12
+
+# Бустинги
+lightgbm>=4.0
+xgboost>=2.0
+catboost>=1.2
+
+# Neural Network
+torch>=2.0
+
+# Прогресс-бар
+tqdm>=4.65
